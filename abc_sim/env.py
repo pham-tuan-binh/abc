@@ -527,6 +527,11 @@ class MuJoCoYAMEnv(gym.Env):
         num_steps = self._control_decimation if steps is None else steps
         if num_steps < 0:
             raise ValueError(f"steps must be non-negative, got {num_steps}")
+        if self._task_runtime is None:
+            # One native call: identical to stepping one at a time, without the Python loop.
+            if num_steps:
+                mujoco.mj_step(self.model, self.data, nstep=num_steps)
+            return
         for _ in range(num_steps):
             if self._task_runtime is not None:
                 self._task_runtime.before_step(self.model, self.data)
