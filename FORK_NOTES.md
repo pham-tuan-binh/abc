@@ -37,7 +37,11 @@ ln -s "$PWD/abc_sim/models/assets" /tmp/abc-upstream/abc_sim/models/assets   # r
 python -m abc_sim.fork_equivalence --reference-root /tmp/abc-upstream --seeds 0,1,2
 ```
 
-Expect one `task=... result=identical` line per task and exit code 0. On a
+Expect one `task=... result=identical` line per task and exit code 0. A symlinked
+asset directory is fine for this check but not for timing: randomizers resolve asset
+paths through the link, so the rebuilt scene names different files than the first
+compile and misses MuJoCo's in-process asset cache (about +0.25 s on the first reset
+of a process here). Benchmark with real asset directories. On a
 32-vCPU CPU machine (MuJoCo 3.8.1) all 13 tasks were identical for seeds 0-2,
 fresh and reused.
 
