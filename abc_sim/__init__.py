@@ -136,6 +136,7 @@ def make_env(
     enable_task_randomizer: bool = True,
     max_episode_steps: int | None = None,
     terminate_on_success: bool = False,
+    scene_model_cache_size: int | None = None,
     **kwargs,
 ) -> "MuJoCoYAMEnv":
     """Create a MuJoCo YAM bimanual environment.
@@ -160,6 +161,10 @@ def make_env(
             ``step`` returns ``truncated=True``.
         terminate_on_success: Whether ``step`` should return ``terminated=True``
             when the task evaluator reports success.
+        scene_model_cache_size: Optional number of compiled scene models the task
+            randomizer keeps for reuse (put_bottles keeps 12, chess 8). Each entry is a
+            full ``MjModel`` copy (up to ~300 MB); ``0`` disables the cache. Only speed
+            and memory change: a cached model equals a fresh compile.
         **kwargs: Additional kwargs passed to MuJoCoYAMEnv.
 
     Returns:
@@ -317,6 +322,8 @@ def make_env(
     base_randomizer = get_task_randomizer(env_task) if enable_task_randomizer else None
     if base_randomizer is not None:
         randomizer = base_randomizer.clone()
+        if scene_model_cache_size is not None and hasattr(randomizer, "_scene_model_cache_size"):
+            randomizer._scene_model_cache_size = int(scene_model_cache_size)
         randomizer.bind_env(env)
         env._task_randomizer = randomizer
         prepare_env = getattr(randomizer, "prepare_env", None)

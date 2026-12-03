@@ -474,7 +474,7 @@ class ChessRandomizer(SceneRandomizer):
         return True
 
     def _store_compiled_scene_model(self, cache_key: tuple[Any, ...]) -> None:
-        if self._env_ref is None:
+        if self._env_ref is None or self._scene_model_cache_size <= 0:
             return
         cache = getattr(self, "_compiled_scene_model_cache", None)
         if cache is None:
