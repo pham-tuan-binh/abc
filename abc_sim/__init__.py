@@ -238,9 +238,9 @@ def make_env(
             prompt=resolved_prompt,
             chunk_dim=chunk_dim,
             scene_xml=None,
+            scene_xml_string=xml,
             **physics_kwargs,
         )
-        env.reload_from_xml(xml)
         env.set_task(task)
         env._inhand_category = category
         env._inhand_variant = variant_dir.name

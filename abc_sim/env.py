@@ -91,6 +91,7 @@ class MuJoCoYAMEnv(gym.Env):
         scene_xml: str | Path | None = None,
         max_episode_steps: int | None = None,
         terminate_on_success: bool = False,
+        scene_xml_string: str | None = None,
     ):
         super().__init__()
         self.config = config
@@ -110,7 +111,9 @@ class MuJoCoYAMEnv(gym.Env):
             )
         self.max_episode_steps = max_episode_steps
         self.terminate_on_success = bool(terminate_on_success)
-        self._scene_xml_string: str | None = None  # set directly for in-memory XML
+        # In-memory XML compiled instead of ``scene_xml``; model-swapping tasks pass
+        # their first scene here so the default scene is never compiled.
+        self._scene_xml_string: str | None = scene_xml_string
         self._task_request: str = ""
         self._task: str = ""  # set by make_env after construction
         self._task_spec: SimTaskSpec | None = None
