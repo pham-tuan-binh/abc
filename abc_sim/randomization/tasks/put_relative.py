@@ -423,8 +423,10 @@ class PutRelativeRandomizer(SceneRandomizer):
         return type(self)()
 
     def prepare_env(self) -> None:
+        # Seeded so make_env cannot fail at random: an unseeded layout occasionally finds no
+        # non-overlapping placement. Every reset replaces this scene with its own seed's.
         if self._env_ref is not None:
-            self.randomize(self._env_ref.model, self._env_ref.data)
+            self.randomize(self._env_ref.model, self._env_ref.data, seed=0)
 
     def _get_variants(self, category: str) -> list[_Path]:
         if category not in self._variants:
